@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.1
+
+- Updated dependencies with published security advisories. Nothing else changes.
+
 ## 3.2.0
 
 - Notifich alerts carry an app name (`notifich_app`, `camd` by default), so they arrive with their own name and icon. An empty value sends them as before.

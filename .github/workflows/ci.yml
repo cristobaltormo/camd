@@ -17,6 +17,7 @@ env:
 
 jobs:
   rust:
+    if: github.server_url == 'https://github.com'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -32,6 +33,7 @@ jobs:
       - run: cargo test --locked
 
   audit:
+    if: github.server_url == 'https://github.com'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -42,6 +44,7 @@ jobs:
       - run: cargo audit
 
   web:
+    if: github.server_url == 'https://github.com'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -64,6 +67,7 @@ jobs:
           CAMD_BIN: target/debug/camd
 
   firmware:
+    if: github.server_url == 'https://github.com'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -79,6 +83,7 @@ jobs:
       - run: pio run -d firmware
 
   image:
+    if: github.server_url == 'https://github.com'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
