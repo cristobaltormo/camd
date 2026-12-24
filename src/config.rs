@@ -36,6 +36,7 @@ pub struct Config {
     pub push_subject: String,
     pub notifich_url: String,
     pub notifich_key: String,
+    pub notifich_app: String,
     pub ntfy_url: String,
     pub ntfy_token: String,
     pub mqtt_host: String,
@@ -93,6 +94,7 @@ impl Default for Config {
             push_subject: "https://localhost".into(),
             notifich_url: String::new(),
             notifich_key: String::new(),
+            notifich_app: "camd".into(),
             ntfy_url: String::new(),
             ntfy_token: String::new(),
             mqtt_host: String::new(),
@@ -496,10 +498,11 @@ mod tests {
     }
 
     #[test]
-    fn the_keys_match_the_python_dataclass() {
+    fn the_keys_are_the_python_ones_plus_the_notifich_app() {
         let keys = Config::keys();
-        assert_eq!(keys.len(), 51);
+        assert_eq!(keys.len(), 51 + 1);
         for key in [
+            "notifich_app",
             "camera_id",
             "data_dir",
             "presence_devices",

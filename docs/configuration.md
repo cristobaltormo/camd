@@ -22,6 +22,7 @@ Keys marked `(live)` can also be changed from the app (Settings). A value saved 
 | `push_subject` | `"https://localhost"` | Contact URL sent with Web Push messages (`mailto:` or `https:`). |
 | `notifich_url` | `""` | Base URL of a Notifich server (optional channel). |
 | `notifich_key` | `""` | Notifich API key (`CAMD_NOTIFICH_KEY`). |
+| `notifich_app` | `"camd"` | App name sent with each alert, so Notifich shows its own name and icon. Empty leaves it out. |
 | `ntfy_url` | `""` | Full topic URL on an ntfy server, for example `https://ntfy.sh/my-secret-topic` (optional channel). |
 | `ntfy_token` | `""` | ntfy access token for protected topics (`CAMD_NTFY_TOKEN`). |
 | `mqtt_host` | `""` | MQTT broker. Empty disables MQTT. |

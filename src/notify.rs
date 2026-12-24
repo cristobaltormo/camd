@@ -150,13 +150,15 @@ fn delivered(target: &str, answer: std::result::Result<u16, ureq::Error>) -> boo
 pub struct Notifich {
     pub base_url: String,
     pub api_key: String,
+    pub app: String,
 }
 
 impl Notifich {
-    pub fn new(base_url: &str, api_key: &str) -> Notifich {
+    pub fn new(base_url: &str, api_key: &str, app: &str) -> Notifich {
         Notifich {
             base_url: base_url.trim_end_matches('/').to_string(),
             api_key: api_key.to_string(),
+            app: app.trim().to_string(),
         }
     }
 }
@@ -167,10 +169,14 @@ impl Channel for Notifich {
     }
 
     fn send(&self, title: &str, body: &str, _url: &str) -> bool {
+        let mut message = json!({"title": title, "body": body});
+        if !self.app.is_empty() {
+            message["app"] = json!(self.app);
+        }
         let answer = http_agent()
             .post(format!("{}/api/notify", self.base_url))
             .header("X-API-Key", &self.api_key)
-            .send_json(json!({"title": title, "body": body}))
+            .send_json(message)
             .map(|r| r.status().as_u16());
         delivered("notifich", answer)
     }
@@ -230,6 +236,7 @@ impl Notifier {
             channels.push(Box::new(Notifich::new(
                 &cfg.notifich_url,
                 &cfg.notifich_key,
+                &cfg.notifich_app,
             )));
         }
         if !cfg.ntfy_url.is_empty() {
@@ -387,6 +394,18 @@ pub mod tests {
         let got = rx.recv().unwrap();
         assert_eq!(got.request_line, "POST /api/notify HTTP/1.1");
         assert_eq!(got.header("x-api-key"), Some("secret"));
+        let body: serde_json::Value = serde_json::from_slice(&got.body).unwrap();
+        assert_eq!(
+            body,
+            json!({"title": "Title", "body": "Body", "app": "camd"})
+        );
+    }
+
+    #[test]
+    fn notifich_leaves_the_app_out_when_it_is_empty() {
+        let (url, rx) = capture_server(200);
+        assert!(Notifich::new(&url, "k", " ").send("Title", "Body", "/"));
+        let got = rx.recv().unwrap();
         let body: serde_json::Value = serde_json::from_slice(&got.body).unwrap();
         assert_eq!(body, json!({"title": "Title", "body": "Body"}));
     }
