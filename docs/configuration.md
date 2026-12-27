@@ -16,7 +16,7 @@ Keys marked `(live)` can also be changed from the app (Settings). A value saved 
 | `site_name` | `"Room camera"` | Name shown in the app, the installed icon and alerts. |
 | `language` (live) | `"en"` | Language of alert texts (`en` or `es`). The interface follows the browser. |
 | `rp_id` | `"localhost"` | Domain used by passkeys. Must be the host name people type, without scheme or port. |
-| `origin` | `"http://localhost:8180"` | Public address of the app, with scheme and port. Passkeys are verified against it. |
+| `origin` | `"http://localhost:8180"` | Public address of the app, with scheme and port. Passkeys are verified against it, and alerts link to it. |
 | `secure_cookies` | `false` | Mark the session cookie `Secure`. Turn on whenever you serve HTTPS. |
 | `trust_proxy` | `false` | Read the client address from `X-Forwarded-For` or `CF-Connecting-IP` (rate limits). |
 | `push_subject` | `"https://localhost"` | Contact URL sent with Web Push messages (`mailto:` or `https:`). |

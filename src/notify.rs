@@ -151,14 +151,16 @@ pub struct Notifich {
     pub base_url: String,
     pub api_key: String,
     pub app: String,
+    pub origin: String,
 }
 
 impl Notifich {
-    pub fn new(base_url: &str, api_key: &str, app: &str) -> Notifich {
+    pub fn new(base_url: &str, api_key: &str, app: &str, origin: &str) -> Notifich {
         Notifich {
             base_url: base_url.trim_end_matches('/').to_string(),
             api_key: api_key.to_string(),
             app: app.trim().to_string(),
+            origin: origin.trim_end_matches('/').to_string(),
         }
     }
 }
@@ -168,8 +170,12 @@ impl Channel for Notifich {
         "notifich"
     }
 
-    fn send(&self, title: &str, body: &str, _url: &str) -> bool {
-        let mut message = json!({"title": title, "body": body});
+    fn send(&self, title: &str, body: &str, url: &str) -> bool {
+        let mut message = json!({
+            "title": title,
+            "body": body,
+            "url": format!("{}{}", self.origin, url),
+        });
         if !self.app.is_empty() {
             message["app"] = json!(self.app);
         }
@@ -237,6 +243,7 @@ impl Notifier {
                 &cfg.notifich_url,
                 &cfg.notifich_key,
                 &cfg.notifich_app,
+                &cfg.origin,
             )));
         }
         if !cfg.ntfy_url.is_empty() {
@@ -390,24 +397,29 @@ pub mod tests {
             },
         );
         assert_eq!(sender.channel_names(), ["notifich"]);
-        assert_eq!(sender.send("Title", "Body", "/", "camd"), 1);
+        assert_eq!(sender.send("Title", "Body", "/#/events/3", "motion"), 1);
         let got = rx.recv().unwrap();
         assert_eq!(got.request_line, "POST /api/notify HTTP/1.1");
         assert_eq!(got.header("x-api-key"), Some("secret"));
         let body: serde_json::Value = serde_json::from_slice(&got.body).unwrap();
         assert_eq!(
             body,
-            json!({"title": "Title", "body": "Body", "app": "camd"})
+            json!({"title": "Title", "body": "Body", "app": "camd", "url": "https://cam.example.org/#/events/3"})
         );
     }
 
     #[test]
     fn notifich_leaves_the_app_out_when_it_is_empty() {
         let (url, rx) = capture_server(200);
-        assert!(Notifich::new(&url, "k", " ").send("Title", "Body", "/"));
+        assert!(
+            Notifich::new(&url, "k", " ", "https://cam.example.org/").send("Title", "Body", "/")
+        );
         let got = rx.recv().unwrap();
         let body: serde_json::Value = serde_json::from_slice(&got.body).unwrap();
-        assert_eq!(body, json!({"title": "Title", "body": "Body"}));
+        assert_eq!(
+            body,
+            json!({"title": "Title", "body": "Body", "url": "https://cam.example.org/"})
+        );
     }
 
     #[test]

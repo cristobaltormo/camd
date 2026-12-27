@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.3.0
+
+- Tapping a Notifich alert opens the event it is about, or the app for alerts without one, as ntfy already did. The link is built from `origin`.
+
 ## 3.2.1
 
 - Updated dependencies with published security advisories. Nothing else changes.
